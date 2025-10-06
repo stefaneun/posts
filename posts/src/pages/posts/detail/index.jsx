@@ -7,6 +7,8 @@ import { useDispatch, useSelector } from "react-redux";
 import * as SC from "./styles";
 import { getPostById, showPost, deletePost } from "../../../redux/slices/postsSlice";
 import photo from "../../../components/photos/cats.jpg";
+import Modal from "../../../components/ui/modal/index"
+import { DeleteBtn } from "../../../components/ui/buttons/deleteBtn.jsx";
 
 export const DetailPostPage = () => {
   const { id } = useParams()
@@ -61,15 +63,13 @@ export const DetailPostPage = () => {
 
   return (
     <Container>
-      {postForDelete && <SC.ModalWrapper>
-        <SC.Modal>
-          <div>Вы точно хотите удалить пост c id {postForDelete.id}?</div>
-          <SC.BtnWrapper>
-            <SC.DeleteButton onClick={onDeletePost}>Удалить</SC.DeleteButton>
-            <SC.CancelButton onClick={() => setPostForDelete(null)}>Отмена</SC.CancelButton>
-          </SC.BtnWrapper>
-        </SC.Modal>
-      </SC.ModalWrapper>}
+      {postForDelete && (
+        <Modal
+          onDeletePost={onDeletePost}
+          postForDelete={postForDelete}
+          setPostForDelete={setPostForDelete}
+        />
+      )}
 
       <Typo>{post.title}</Typo>
       {post?.image
@@ -81,13 +81,11 @@ export const DetailPostPage = () => {
         <SC.BackLink to="/posts">Назад</SC.BackLink>
         {showEditAndDelete && (
           <>
-            <SC.EditLink to={`/posts/${post.id}/edit`} >редактировать</SC.EditLink  >
-            <SC.DeleteButton onClick={() => setPostForDelete(post)}>Удалить</SC.DeleteButton>
+            <SC.EditLink to={`/posts/${post.id}/edit`}>редактировать</SC.EditLink>
+            <DeleteBtn setPostForDelete={setPostForDelete} post={post} />
           </>
         )}
       </SC.BtnWrapper>
     </Container>
-
-
   );
 };
