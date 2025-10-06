@@ -10,21 +10,32 @@ export const MainPage = () => {
     const dispatch = useDispatch();
 
     const { post } = useSelector((state) => state.posts.postForView);
-    const { posts, loading } = useSelector((state) => state.posts.freshPosts);
+    const { posts, loading, error, loaded } = useSelector((state) => state.posts.freshPosts);
 
     useEffect(() => {
-        dispatch(getFreshPosts())
-    }, [dispatch]);
+        if (!loaded) {
+            dispatch(getFreshPosts());
+        }
+    }, [dispatch, loaded]);
 
+    if (loading) {
+        return (
+            <Container>
+                <Spinner />
+            </Container>
+        );
+    }
 
-    if (posts && posts.length === 0 && !loading) {
-        return <>Нет постов</>
+    if (error) {
+        return <Container>Ошибка: {error}</Container>;
+    }
+
+    if (!posts || posts.length === 0) {
+        return <Container>Нет постов</Container>;
     }
 
     return (
         <Container>
-            {loading && <Spinner />}
-
             {posts && posts.length > 0 && (
                 <>
                     <Typo>Последние публикации</Typo>

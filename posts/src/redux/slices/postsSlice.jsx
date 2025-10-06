@@ -13,7 +13,9 @@ const initialState = {
     freshPosts: {
         posts: null,
         loading: false,
-        error: null
+        error: null,
+        loaded: false
+
     },
     loading: false,
     loaded: false,
@@ -91,19 +93,25 @@ export const postsSlice = createSlice({
             }
         },
 
-
         deletePost: (state, action) => {
             const postId = action.payload;
+
             state.localPosts = state.localPosts.filter(post => post.id !== postId);
+
             state.postsList = state.postsList.filter(post => post.id !== postId);
 
-            state.postForView = {
-                post: null,
-                loading: false,
-                error: null
+            if (state.freshPosts.posts) {
+                state.freshPosts.posts = state.freshPosts.posts.filter(post => post.id !== postId);
+            }
+
+            if (state.postForView.post && state.postForView.post.id === postId) {
+                state.postForView = {
+                    post: null,
+                    loading: false,
+                    error: null
+                }
             }
         }
-
     },
 
     extraReducers: (builder) => {
@@ -133,7 +141,8 @@ export const postsSlice = createSlice({
                 state.freshPosts = {
                     posts: action.payload,
                     loading: false,
-                    error: null
+                    error: null,
+                    loaded: true
                 }
             })
             .addCase(getFreshPosts.rejected, (state, action) => {
@@ -141,6 +150,7 @@ export const postsSlice = createSlice({
                     posts: null,
                     loading: false,
                     error: action.payload || "Не удалось загрузить свежие посты"
+
                 }
             })
     }
