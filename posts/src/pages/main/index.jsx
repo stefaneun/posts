@@ -4,6 +4,7 @@ import { Container } from "../../components/ui/container";
 import { Typo } from "../../components/ui/Typo";
 import { useDispatch, useSelector } from "react-redux";
 import { getFreshPosts } from "../../redux/slices/postsSlice";
+import { Spinner } from "../../components/ui/loader";
 
 export const MainPage = () => {
     const dispatch = useDispatch();
@@ -22,8 +23,8 @@ export const MainPage = () => {
 
     return (
         <Container>
-            {loading && <>Загрузка свежих постов...</>}
-            
+            {loading && <Spinner />}
+
             {posts && posts.length > 0 && (
                 <>
                     <Typo>Последние публикации</Typo>

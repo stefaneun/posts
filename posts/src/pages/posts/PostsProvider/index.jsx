@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { getPosts } from '../../../redux/slices/postsSlice';
+import { Spinner } from '../../../components/ui/loader';
+import { LoaderContainer } from '../../../components/ui/loader';
+import { LoaderText } from '../../../components/ui/loader';
+
 
 export const PostsProvider = ({ children }) => {
     const dispatch = useDispatch();
@@ -13,7 +17,14 @@ export const PostsProvider = ({ children }) => {
     }, [dispatch, loaded, loading]);
 
     if (loading) {
-        return <div>Загрузка постов...</div>;
+        return (
+
+            <LoaderContainer>
+                <Spinner />
+                <LoaderText>Загрузка постов...</LoaderText>
+            </LoaderContainer>
+
+        );
     }
 
     if (error) {
