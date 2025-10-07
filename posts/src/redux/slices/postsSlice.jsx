@@ -15,7 +15,12 @@ const initialState = {
         loading: false,
         error: null,
         loaded: false
-
+    },
+    pagination: {
+        currentPage: 1,
+        totalPages: 1,
+        totalCount: 0,
+        limit: 10
     },
     loading: false,
     loaded: false,
@@ -35,9 +40,9 @@ export const getPostById = createAsyncThunk(
 
 export const getPosts = createAsyncThunk(
     'posts/fetchAll',
-    async (_, { rejectWithValue }) => {
+    async ({ page = 1, limit = 10 } = {}, { rejectWithValue }) => {
         try {
-            return await postsAPI.fetchPosts()
+            return await postsAPI.fetchPosts(page, limit)
         } catch (error) {
             return rejectWithValue(error.message || 'Не удалось загрузить посты')
         }
@@ -97,7 +102,6 @@ export const postsSlice = createSlice({
             const postId = action.payload;
 
             state.localPosts = state.localPosts.filter(post => post.id !== postId);
-
             state.postsList = state.postsList.filter(post => post.id !== postId);
 
             if (state.freshPosts.posts) {
@@ -111,6 +115,15 @@ export const postsSlice = createSlice({
                     error: null
                 }
             }
+        },
+
+        setPage: (state, action) => {
+            state.pagination.currentPage = action.payload;
+        },
+
+        setLimit: (state, action) => {
+            state.pagination.limit = action.payload;
+            state.pagination.currentPage = 1; 
         }
     },
 
@@ -123,7 +136,13 @@ export const postsSlice = createSlice({
             .addCase(getPosts.fulfilled, (state, action) => {
                 state.loading = false;
                 state.loaded = true;
-                state.postsList = action.payload;
+                state.postsList = action.payload.posts;
+                state.pagination = {
+                    ...state.pagination,
+                    totalCount: action.payload.totalCount,
+                    totalPages: Math.ceil(action.payload.totalCount / state.pagination.limit),
+                    currentPage: action.payload.page
+                };
             })
             .addCase(getPosts.rejected, (state, action) => {
                 state.loading = false;
@@ -150,13 +169,19 @@ export const postsSlice = createSlice({
                     posts: null,
                     loading: false,
                     error: action.payload || "Не удалось загрузить свежие посты"
-
                 }
             })
     }
 })
 
-export const { editPost, addPost, showPost, deletePost } = postsSlice.actions
+export const { 
+    editPost, 
+    addPost, 
+    showPost, 
+    deletePost, 
+    setPage, 
+    setLimit 
+} = postsSlice.actions
 
 export const selectAllPosts = createSelector(
     [
@@ -172,6 +197,7 @@ export const selectPostForView = (state) => state.posts.postForView;
 export const selectFreshPosts = (state) => state.posts.freshPosts;
 export const selectLocalPosts = (state) => state.posts.localPosts;
 export const selectServerPosts = (state) => state.posts.postsList;
+export const selectPagination = (state) => state.posts.pagination;
 
 export const selectPostsLoading = (state) => state.posts.loading;
 export const selectPostsLoaded = (state) => state.posts.loaded;

@@ -1,14 +1,18 @@
+// PostsPage.jsx
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Posts } from "../../components/Posts";
 import { Container } from "../../components/ui/container";
 import { Typo } from "../../components/ui/Typo";
+import { Pagination } from "../../components/ui/pagination";
 import { 
   getPosts, 
+  setPage,
   selectAllPosts, 
   selectPostsLoading, 
   selectPostsLoaded, 
-  selectPostsError 
+  selectPostsError,
+  selectPagination
 } from "../../redux/slices/postsSlice";
 
 export const PostsPage = () => {
@@ -18,18 +22,24 @@ export const PostsPage = () => {
   const loading = useSelector(selectPostsLoading);
   const loaded = useSelector(selectPostsLoaded);
   const error = useSelector(selectPostsError);
+  const pagination = useSelector(selectPagination);
+
+  const { currentPage, totalPages, totalCount, limit } = pagination;
 
   React.useEffect(() => {
-  
-    if (!loaded && !loading) {
-      dispatch(getPosts());
+    dispatch(getPosts({ page: currentPage, limit }));
+  }, [dispatch, currentPage, limit]);
+
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      dispatch(setPage(newPage));
     }
-  }, [dispatch, loaded, loading]);
+  };
 
   if (loading && !loaded) {
     return (
       <Container>
-        <div>Loading...</div>
+        <div>Загрузка...</div>
       </Container>
     );
   }
@@ -37,7 +47,7 @@ export const PostsPage = () => {
   if (error && !loaded) {
     return (
       <Container>
-        <div>Error: {error}</div>
+        <div>Ошибка: {error}</div>
       </Container>
     );
   }
@@ -45,7 +55,16 @@ export const PostsPage = () => {
   return (
     <Container>
       <Typo>Публикации</Typo>
+      
       <Posts posts={allPosts} />
+      
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        limit={limit}
+        onPageChange={handlePageChange}
+      />
     </Container>
   );
 };
