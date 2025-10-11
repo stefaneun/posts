@@ -123,7 +123,7 @@ export const postsSlice = createSlice({
 
         setLimit: (state, action) => {
             state.pagination.limit = action.payload;
-            state.pagination.currentPage = 1; 
+            state.pagination.currentPage = 1;
         }
     },
 
@@ -174,13 +174,13 @@ export const postsSlice = createSlice({
     }
 })
 
-export const { 
-    editPost, 
-    addPost, 
-    showPost, 
-    deletePost, 
-    setPage, 
-    setLimit 
+export const {
+    editPost,
+    addPost,
+    showPost,
+    deletePost,
+    setPage,
+    setLimit
 } = postsSlice.actions
 
 export const selectAllPosts = createSelector(
@@ -191,6 +191,58 @@ export const selectAllPosts = createSelector(
     (serverPosts, localPosts) => {
         return [...localPosts, ...serverPosts];
     }
+);
+
+
+export const selectFilteredAndSortedPosts = createSelector(
+    [
+        selectAllPosts,
+        (state) => state.filters?.searchQuery || '',
+        (state) => state.filters?.sortBy || 'title',
+        (state) => state.filters?.sortOrder || 'asc'
+    ],
+    (allPosts, searchQuery, sortBy, sortOrder) => {
+
+        let filteredPosts = allPosts;
+
+        if (searchQuery.trim()) {
+            filteredPosts = allPosts.filter(post =>
+                post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (post.body && post.body.toLowerCase().includes(searchQuery.toLowerCase()))
+            );
+        }
+
+        const sortedPosts = [...filteredPosts].sort((a, b) => {
+            let aValue, bValue;
+
+            switch (sortBy) {
+                case 'title':
+                    aValue = a.title.toLowerCase();
+                    bValue = b.title.toLowerCase();
+                    break;
+                case 'id':
+                    aValue = a.id;
+                    bValue = b.id;
+                    break;
+                default:
+                    aValue = a.title.toLowerCase();
+                    bValue = b.title.toLowerCase();
+            }
+
+            if (sortOrder === 'asc') {
+                return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+            } else {
+                return aValue > bValue ? -1 : aValue < bValue ? 1 : 0;
+            }
+        });
+
+        return sortedPosts;
+    }
+);
+
+export const selectFilteredPostsCount = createSelector(
+    [selectFilteredAndSortedPosts],
+    (filteredPosts) => filteredPosts.length
 );
 
 export const selectPostForView = (state) => state.posts.postForView;

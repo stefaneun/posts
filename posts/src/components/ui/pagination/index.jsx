@@ -1,10 +1,8 @@
-
 import React from 'react';
 
 import {
     PaginationContainer,
     PageButton,
-    PageInfo,
     Ellipsis,
     NavigationButton
 } from './styles';
@@ -26,7 +24,7 @@ export const Pagination = ({
         const rangeWithDots = [];
 
         if (currentPage <= delta + 2) {
-           
+
             for (let i = 1; i <= Math.min(5, totalPages); i++) {
                 range.push(i);
             }
@@ -36,13 +34,13 @@ export const Pagination = ({
                 rangeWithDots.push(...range);
             }
         } else if (currentPage >= totalPages - delta - 1) {
-            
+
             for (let i = totalPages - 4; i <= totalPages; i++) {
                 range.push(i);
             }
             rangeWithDots.push(1, '...', ...range);
         } else {
-          
+
             for (let i = currentPage - delta; i <= currentPage + delta; i++) {
                 range.push(i);
             }
@@ -108,9 +106,7 @@ export const Pagination = ({
                 Вперед
             </NavigationButton>
 
-            <PageInfo>
-                Показано {start} - {end} из {totalCount}
-            </PageInfo>
+
         </PaginationContainer>
     );
 };
@@ -120,5 +116,5 @@ Pagination.defaultProps = {
     totalPages: 1,
     totalCount: 0,
     limit: 10,
-    onPageChange: () => {}
+    onPageChange: () => { }
 };

@@ -4,15 +4,14 @@ export const PaginationContainer = styled.div`
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 2rem 0;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+    margin: 32px 0;
+    gap: 8px;
 `;
 
 export const PageButton = styled.button`
-    padding: 0.5rem 1rem;
+    padding: 8px 16px;
     border: 1px solid #ddd;
-    background-color: ${props => props.$active ? '#007bff' : 'white'};
+    background-color: ${props => props.$active ? '#8b0202ff' : 'white'};
     color: ${props => props.$active ? 'white' : '#333'};
     cursor: pointer;
     border-radius: 4px;
@@ -24,7 +23,7 @@ export const PageButton = styled.button`
     justify-content: center;
 
     &:hover:not(:disabled) {
-        background-color: ${props => props.$active ? '#0056b3' : '#f8f9fa'};
+        background-color: ${props => props.$active ? '#8b0202ff' : '#f8f9fa'};
         transform: translateY(-1px);
     }
 
@@ -36,25 +35,12 @@ export const PageButton = styled.button`
 
     &:focus {
         outline: none;
-        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-    }
-`;
-
-export const PageInfo = styled.span`
-    margin: 0 1rem;
-    color: #666;
-    font-size: 0.9rem;
-    white-space: nowrap;
-
-    @media (max-width: 768px) {
-        margin: 1rem 0;
-        width: 100%;
-        text-align: center;
+        box-shadow: 0 0 0 2px rgba(248, 195, 195, 0.5);
     }
 `;
 
 export const Ellipsis = styled.span`
-    padding: 0.5rem;
+    padding: 8px;
     color: #666;
     display: flex;
     align-items: center;
@@ -65,9 +51,4 @@ export const Ellipsis = styled.span`
 
 export const NavigationButton = styled(PageButton)`
     font-weight: 500;
-    
-    @media (max-width: 768px) {
-        padding: 0.5rem 0.75rem;
-        font-size: 0.9rem;
-    }
 `;
